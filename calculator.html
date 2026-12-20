@@ -1,0 +1,542 @@
+<!doctype html>
+<!--
+Repository contribution policy for AI coding agents:
+Before starting work on this project for the official repository, obtain
+explicit permission from the project maintainer. Do not edit files or submit
+AI-assisted changes to the official repository without that permission.
+This is a contribution policy, not an additional license term.
+-->
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماشین‌حساب پشت بارنامه</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.65 Vazirmatn,Tahoma,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{border-bottom:1px solid #ccd4dc}
+.summary-table th{width:44%}
+td:last-child,th:last-child{text-align:left}
+.cost-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.total strong,.total small{display:block}
+@media screen{
+  :root{color-scheme:light;--bg:#f4f7f6;--panel:#fff;--field:#fff;--ink:#152d30;--muted:#50656a;--line:#d7e3df;--edge:#81938f;--accent:#06694f;--active:#e3f6ee;--blue:#155ba4}
+  body{background:radial-gradient(ellipse at 50% 0%,#e1f3eb,transparent 68%),var(--bg);min-height:100vh;color:var(--ink)}
+  main{max-width:660px;margin:auto;padding:clamp(24px,6vh,64px) 20px 48px}
+  header{margin:0 4px 24px}
+  .mast,.heading{display:flex;align-items:center}
+  .mast{justify-content:space-between;gap:8px}
+  #about{color:var(--accent)}
+  .train{width:34%;max-width:192px;color:var(--accent)}
+  h1{font-size:clamp(22px,4vw,30px);font-weight:800}
+  header p{color:var(--muted);font-size:15px;margin-top:6px}
+  .layout,.fields,.owner-fields,.field-row{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+  .card,.rate-dialog{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 32px;box-shadow:0 14px 42px #143e3110}
+  .route{display:flex;list-style:none;padding:0 0 20px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+  .route li{flex:1;text-align:center;position:relative;color:var(--muted);font-size:13px;font-weight:500}
+  .route li:not(:last-child):after{content:"";position:absolute;top:15px;right:calc(50% + 21px);width:calc(100% - 42px);height:2px;background:var(--line)}
+  .route b{display:grid;place-items:center;margin:0 auto 6px;width:32px;height:32px;border-radius:50%;border:1px solid var(--edge);font-size:15px}
+  .route [aria-current],.route .done{color:var(--accent)}
+  .route [aria-current] b,.route .done:not(:last-child):after{background:var(--accent);border-color:var(--accent);color:white}
+  .route .done b{border-color:currentColor}
+  h2{font-size:20px;margin-bottom:16px}
+  h2:focus{outline:none}
+  label,.rate-field{display:grid;gap:7px;min-width:0}
+  label,legend{font-size:15px;font-weight:500}
+  fieldset,legend{padding:0;margin:0;border:none;min-width:0}
+  legend{margin-bottom:7px}
+  button,input,.choices span{border:1px solid var(--edge);border-radius:11px;background:var(--field);color:inherit;font:inherit;min-height:48px;padding:9px 14px}
+  button,.choices span{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .18s,border-color .18s}
+  button:hover,.choices label:hover span{border-color:var(--accent);background:#eff8f4}
+  button:active{opacity:.82}
+  input:focus,button:focus-visible,.choices input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+  input{direction:ltr;text-align:right;width:100%;min-width:0;font-size:17px}
+  input::placeholder{color:#607375}
+  .choices{display:flex;gap:12px}
+  .choices label{position:relative;flex:1}
+  .choices input{position:absolute;opacity:0;inset:0;height:100%;margin:0;cursor:pointer}
+  .choices span:before{content:"";width:16px;height:16px;border:1px solid var(--muted);border-radius:50%;box-sizing:border-box}
+  .choices input:checked+span{color:var(--accent);border-color:var(--accent);background:var(--active);font-weight:700}
+  .choices input:checked+span:before{border:5px solid var(--accent)}
+  small{color:var(--muted);font-size:13px;font-weight:400}
+  #distance{display:block;margin-top:6px}
+  .rate-hint{min-height:1.65em}
+  .rate-title,.date-field-title{display:flex;align-items:center;gap:8px}
+  .date-field-title{justify-content:space-between;margin-bottom:7px}
+  .today-link,.info-button{color:var(--blue);background:none;border:none;padding:0;min-width:44px;min-height:44px;margin-block:-9px}
+  .info-button:before{content:'i';font:bold 14px/19px Georgia;border:1px solid;border-radius:50%;width:19px}
+  .rate-dialog{width:min(420px,92%);color:var(--ink)}
+  .rate-dialog::backdrop{background:#132d2966}
+  .rate-dialog p{margin-bottom:16px}
+  .rate-dialog a{color:var(--blue)}
+  .rate-dialog h3{margin:20px 0 6px;font-size:17px}
+  .rate-dialog button{width:100%}
+  .contact{user-select:all;cursor:text;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 18px;overflow-wrap:anywhere}
+  .error{color:#ab2727;margin-top:14px}
+  .wizard-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .wizard-nav button{font-weight:600;flex:1 0 auto}
+  .icon-button svg{width:18px;height:18px}
+  #advance,.primary{background:var(--accent);color:white;border-color:transparent;flex-grow:3}
+  #advance:hover,.primary:hover{background:#04533f}
+  #advance:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+  .stop-badge{background:#fff1b7;color:#604300;padding:4px 12px;border-radius:8px;font-size:14px}
+  .cost-heading{margin-bottom:16px}
+  .cost-heading h2{margin:0}
+  table{font-size:15px;overflow-wrap:anywhere}
+  td,th{padding:9px 4px;border-color:var(--line)}
+  th{font-weight:500;color:var(--muted)}
+  .summary-table td,.summary-table th{padding-block:6px}
+  #results table{margin-bottom:20px}
+  #results tr>:nth-child(2){text-align:center}
+  .total{background:#095d49;color:white;border-radius:12px;padding:16px 20px;margin-top:12px;overflow-wrap:anywhere}
+  .total strong{font-size:24px}
+  .total small{color:inherit}
+  .separate{background:#dff5ed;color:#144839}
+  .separate strong{font-size:20px}
+  .waybill-box{background:#dceeff;color:#143e66}
+}
+@media screen and (max-width:540px){
+  main{padding:24px 12px}
+  .card{padding:20px 16px}
+  .train{width:24%}
+  header p{font-size:14px}
+  .choices{gap:8px}
+  .route li{font-size:12px}
+  table{font-size:13px}
+  td,th{padding-inline:2px}
+  #newCalculation{flex-basis:100%}
+}
+@media screen and (max-width:380px){.train{display:none}}
+@media(prefers-reduced-motion:reduce){button,.choices span{transition:none}}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:white;color:#111;font-size:10pt;line-height:1.35}
+  main{max-width:none;margin:0;padding:16mm}
+  main>header,.wizard-nav,#form,dialog{display:none!important}
+  .layout{display:block}
+  #summary,#costs{padding:0;border:0;border-radius:0;margin:0 0 4mm}
+  h2{font-size:13pt;margin:0 0 2mm}
+  .cost-heading{margin-bottom:2mm}
+  table{font-size:9pt}
+  td,th,.summary-table td,.summary-table th{padding:1.1mm 2mm}
+  tr,.total{break-inside:avoid}
+  .total,.total strong,.total small,.stop-badge{color:#111}
+  .total{background:white;border:1px solid #bbb;padding:1.5mm 2mm;margin:2mm 0}
+  .total strong{font-size:12pt}
+  .stop-badge{padding:0;background:white}
+}
+</style>
+<main>
+<header>
+  <div class="mast">
+    <div class="heading">
+      <h1>ماشین‌حساب پشت بارنامه</h1>
+      <button type="button" class="info-button" id="about" aria-label="دربارهٔ توسعه‌دهنده و مشارکت" aria-haspopup="dialog" aria-controls="aboutDialog"></button>
+    </div>
+    <svg class="train" viewBox="0 0 196 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <defs><g id="car"><path d="M1 30V10h52v20zM0 33h55M8 14v12m7-12v12m7-12v12m10-12v12m7-12v12m7-12v12"/><circle cx="10" cy="37" r="4"/><circle cx="44" cy="37" r="4"/></g></defs>
+      <g opacity=".65"><use href="#car" x="4"/><use href="#car" x="64"/></g>
+      <path d="M2 42h192M59 30h6m52 0h8M125 33V14h31V6h20l12 16v11zM163 11h10l7 10h-17zM132 20h17m-17 5h17m-24 4h63m-8-4h5"/>
+      <circle cx="137" cy="37" r="4"/><circle cx="149" cy="37" r="4"/><circle cx="177" cy="37" r="4"/>
+    </svg>
+  </div>
+  <p>برآورد هزینهٔ واگن باری در ایستگاه‌های سرخس و مطهری مشهد.</p>
+</header>
+<div class="layout">
+<form id="form" class="card">
+<ol class="route" id="stepProgress" aria-label="مراحل محاسبه">
+  <li aria-current="step"><b>1</b>واگن</li>
+  <li><b>2</b>وزن و خواب</li>
+  <li><b>3</b>نرخ ارز</li>
+  <li><b>4</b>تاریخ‌ها</li>
+</ol>
+<section data-step><h2 class="step-title" tabindex="-1">مشخصات واگن</h2><div class="fields">
+<fieldset><legend>ایستگاه</legend><div class="choices"><label><input type="radio" name="station" value="s" checked><span>سرخس</span></label><label><input type="radio" name="station" value="m"><span>مطهری</span></label></div><small id="distance"></small></fieldset>
+<fieldset><legend>نوع واگن</legend><div class="choices"><label><input type="radio" name="owner" value="private" checked><span>خصوصی</span></label><label><input type="radio" name="owner" value="government"><span>دولتی</span></label></div></fieldset>
+<fieldset id="trackFields"><legend>خط واگن</legend><div class="choices"><label><input type="radio" name="track" value="normal" checked><span>نرمال</span></label><label><input type="radio" name="track" value="wide"><span>عریض</span></label></div></fieldset>
+</div></section>
+<section data-step hidden><h2 class="step-title" tabindex="-1">وزن و خواب مالک</h2><div class="fields">
+<label>وزن محاسباتی (تن)<input id="weight" inputmode="decimal" data-number></label>
+<div class="owner-fields" id="ownerFields">
+<label>فری‌تایم مالک واگن (روز)<input id="ownerFree" inputmode="numeric" data-number placeholder="مثلاً 5"></label>
+<label>نرخ خواب مالک (دلار در روز)<input id="ownerDaily" inputmode="decimal" data-number placeholder="مثلاً 35"></label>
+</div></div></section>
+<section data-step hidden><h2 class="step-title" tabindex="-1">نرخ‌های تبدیل</h2>
+<div class="field-row">
+<label>نرخ تبدیل فرانک (ریال)<input id="fx" inputmode="numeric" data-number aria-describedby="fxHint"><small class="rate-hint" id="fxHint"></small></label>
+<div class="rate-field"><div class="rate-title"><label for="usdFx">نرخ تبدیل دلار (ریال)</label><button type="button" class="info-button" id="usdInfo" aria-label="اطلاعات نرخ تبدیل دلار" aria-haspopup="dialog" aria-controls="usdDialog"></button></div><input id="usdFx" inputmode="numeric" data-number aria-describedby="usdFxHint"><small class="rate-hint" id="usdFxHint"></small></div>
+</div>
+</section>
+<section data-step hidden><h2 class="step-title" tabindex="-1">تاریخ‌ها</h2><div class="field-row date-row">
+<fieldset><legend>تقویم</legend><div class="choices"><label><input type="radio" name="calendar" value="persian" checked><span>شمسی</span></label><label><input type="radio" name="calendar" value="gregorian"><span>میلادی</span></label></div></fieldset>
+<label>تاریخ ورود به ایستگاه<input id="arrival" placeholder="1405/08/07" maxlength="10"></label>
+<div><div class="date-field-title"><label for="end">تاریخ خروج / صدور</label><button type="button" id="today" class="today-link" aria-label="وارد کردن تاریخ امروز برای خروج یا صدور">امروز</button></div><input id="end" placeholder="1405/08/13" maxlength="10"></div>
+</div></section>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="wizard-nav"><button type="button" id="previous" hidden>مرحلهٔ قبل</button><button type="submit" id="advance">مرحلهٔ بعد</button></div>
+</form>
+<section class="card" id="summary" hidden aria-labelledby="summaryTitle">
+<h2 id="summaryTitle" tabindex="-1">خلاصهٔ مشخصات واگن</h2>
+<table class="summary-table" aria-labelledby="summaryTitle"><tbody id="summaryRows"></tbody></table>
+<div class="wizard-nav">
+<button type="button" class="icon-button" id="editCalculation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>ویرایش</button>
+<button type="button" class="icon-button" id="printCalculation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h1"/></svg>چاپ</button>
+<button type="button" class="primary" id="newCalculation">محاسبهٔ جدید</button>
+</div>
+</section>
+<section class="card" id="costs" hidden aria-live="polite"><div class="cost-heading"><h2 id="costTitle" tabindex="-1">هزینه‌ها</h2><span id="basis" class="stop-badge" hidden></span></div><div id="results">
+<table><thead><tr><th>شرح</th><th>فرانک</th><th>ریال</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="total separate waybill-box">مبلغ پشت بارنامه<strong id="waybillTotal"></strong><small id="waybillUsd" hidden></small></div>
+<div class="total separate">مبلغ حق استفاده از بوژی<strong id="bogieTotal"></strong><small id="bogieSummary"></small></div>
+<div class="total separate" id="ownerCost">مبلغ خواب مالک واگن<strong id="ownerTotal"></strong><small id="ownerDetails" hidden></small></div>
+<div class="total">مبلغ کل<strong id="total"></strong><small id="totalUsd"></small></div>
+</div></section>
+</div></main>
+<dialog id="aboutDialog" class="rate-dialog" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">دربارهٔ ماشین‌حساب</h2>
+  <p>با این ابزار می‌توانید هزینه‌های واگن باری را پیش از صدور بارنامه برآورد کنید.</p>
+  <h3>پیشنهاد ایستگاه‌ها و ویژگی‌های جدید</h3>
+  <p>اگر با ایستگاه دیگری کار می‌کنید، نام ایستگاه، مسیر و تعرفه‌های آن را برای من بفرستید. نمونهٔ پشت بارنامه هم به من کمک می‌کند تا محاسبات را بررسی کنم.</p>
+  <p>دوست دارید چه ویژگی‌هایی به ماشین‌حساب اضافه کنم؟ پیشنهادتان را برای من ایمیل کنید.</p>
+  <div class="contact" id="contactEmail" dir="ltr"></div>
+  <form method="dialog"><button autofocus>بستن</button></form>
+</dialog>
+<dialog id="usdDialog" class="rate-dialog" aria-labelledby="usdDialogTitle">
+<h2 id="usdDialogTitle">اطلاعات نرخ دلار</h2>
+<p>نرخ دلار بازار آزاد تهران از <a href="https://nerkhara.com/dollar/" target="_blank" rel="noopener noreferrer">نرخ‌آرا</a> دریافت و به ریال تبدیل می‌شود. می‌توانید مقدار را دستی تغییر دهید.</p>
+<p id="usdStatus" role="status">در حال دریافت نرخ دلار…</p>
+<form method="dialog"><button autofocus>بستن</button></form>
+</dialog>
+<script>
+const el = id => document.getElementById(id);
+el('about').addEventListener('click', () => {
+  el('contactEmail').textContent = ['dartmolecules', 'gmail.com'].join('@');
+  el('aboutDialog').showModal();
+});
+el('usdInfo').addEventListener('click', () => el('usdDialog').showModal());
+const fa = (n, digits = 0) => new Intl.NumberFormat('fa-IR-u-nu-latn', {maximumFractionDigits:digits}).format(n);
+const latin = value => value.replace(/[۰-۹٠-٩]/g, ch => String(ch.charCodeAt(0) - (ch <= '٩' ? 1632 : 1776)));
+const dayMs = 86400000;
+const persian = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+let calendar = 'persian';
+function formatDate(day, kind) {
+  if (kind === 'gregorian') return new Date(day * dayMs).toISOString().slice(0,10).replace(/-/g,'/');
+  const parts = Object.fromEntries(persian.formatToParts(day * dayMs).map(p => [p.type,p.value]));
+  return [parts.year,parts.month.padStart(2,'0'),parts.day.padStart(2,'0')].join('/');
+}
+function parseDate(id, kind = calendar, raw = el(id).value) {
+  const value = latin(raw.trim());
+  if (!value) return null;
+  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(value);
+  if (match) {
+    const [y,m,d] = match.slice(1).map(Number);
+    if (kind === 'gregorian') {
+      const date = new Date(0);
+      date.setUTCFullYear(y,m-1,d);
+      if (y > 0 && date.getUTCFullYear() === y && date.getUTCMonth() === m-1 && date.getUTCDate() === d) return date.getTime() / dayMs;
+    } else {
+      const start = Date.UTC(y + 621, 2, 18) / dayMs;
+      for (let i = start; i < start + 370; i++) {
+        const parts = Object.fromEntries(persian.formatToParts(i * dayMs).map(p => [p.type, Number(p.value)]));
+        if (parts.year === y && parts.month === m && parts.day === d) return i;
+      }
+    }
+  }
+  throw Error(kind === 'persian' ? 'تاریخ شمسی معتبر را به شکل 1405/08/07 وارد کنید.' : 'تاریخ میلادی معتبر را به شکل 2026/10/29 وارد کنید.');
+}
+function numberWords(number) {
+  if (number === 0) return 'صفر';
+  const ones = ['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+  const tens = ['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+  const hundreds = ['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const scales = ['','هزار','میلیون','میلیارد','تریلیون','کوادریلیون'];
+  const groups = [];
+  for (let scale = 0; number > 0; scale++, number = Math.floor(number / 1000)) {
+    const chunk = number % 1000;
+    if (!chunk) continue;
+    const remainder = chunk % 100;
+    const words = [hundreds[Math.floor(chunk / 100)], ...(remainder < 20 ? [ones[remainder]] : [tens[Math.floor(remainder / 10)],ones[remainder % 10]])];
+    groups.unshift([words.filter(Boolean).join(' و '),scales[scale]].filter(Boolean).join(' '));
+  }
+  return groups.join(' و ');
+}
+const ratesKey = 'wagon-calculator.public.exchange-rates';
+const rateFields = ['fx','usdFx'];
+function restoreRates() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ratesKey) || '{}');
+    for (const id of rateFields) {
+      if (typeof saved?.[id] === 'string' && /^[\d,]*$/.test(saved[id])) {
+        el(id).value = saved[id];
+        updateRateHint(id);
+      }
+    }
+  } catch {
+    // The calculator remains usable when browser storage is unavailable.
+  }
+}
+function saveRates() {
+  try {
+    localStorage.setItem(ratesKey, JSON.stringify(Object.fromEntries(rateFields.map(id => [id,el(id).value]))));
+  } catch {
+    // Storage can be disabled by the browser.
+  }
+}
+function updateRateHint(id) {
+  const raw = el(id).value.replace(/,/g,'');
+  const rial = Number(raw);
+  if (!raw || !Number.isSafeInteger(rial) || rial < 0) { el(id+'Hint').textContent = ''; return; }
+  const toman = Math.floor(rial / 10), remainder = rial % 10;
+  el(id+'Hint').textContent = numberWords(toman) + ' تومان' + (remainder ? ' و ' + numberWords(remainder) + ' ریال' : '');
+}
+const tiers = {government:[32,40,48,68],private:[2,6,10,22],iran:[1.6,2,2.4,3.4]};
+function stopFee(days, owner) {
+  const segments = [Math.min(days,3), Math.min(Math.max(days-3,0),7), Math.min(Math.max(days-10,0),5), Math.max(days-15,0)];
+  return segments.reduce((sum, days, index) => sum + days * tiers[owner][index], 0);
+}
+function number(id, label) {
+  const raw = el(id).value.replace(/,/g,'');
+  if (!/^\d+(\.\d+)?$/.test(raw) || !Number.isFinite(Number(raw))) throw Error(label + ' را به‌صورت عدد وارد کنید.');
+  return Number(raw);
+}
+function difference(start, end) {
+  if (end < start) throw Error('تاریخ پایان نباید قبل از تاریخ شروع باشد.');
+  return end - start;
+}
+function calculate() {
+  const motahari = document.querySelector('input[name="station"]:checked').value === 'm';
+  const owner = document.querySelector('input[name="owner"]:checked').value;
+  const normal = motahari || document.querySelector('input[name="track"]:checked').value === 'normal';
+  const government = owner === 'government';
+  const km = motahari ? 158 : 14;
+  el('distance').textContent = motahari ? 'مسافت تا سرخس: 158 کیلومتر' : 'مسافت تعرفه‌ای: 14 کیلومتر';
+  el('ownerFields').hidden = government;
+  try {
+    const weight = number('weight','وزن محاسباتی'), fx = number('fx','نرخ تبدیل فرانک');
+    if (weight <= 0 || fx <= 0) throw Error('وزن و نرخ تبدیل فرانک باید بزرگ‌تر از صفر باشند.');
+    const end = parseDate('end'), arrival = parseDate('arrival');
+    if (arrival === null || end === null) throw Error('تاریخ ورود و خروج / صدور را وارد کنید.');
+    const elapsed = difference(arrival,end);
+    const stopDays = Math.max(0, elapsed - (motahari || government ? 1 : 0));
+    const bogieHours = normal ? Math.max(0, elapsed - 1) * 24 : 0;
+    const bogieChf = bogieHours * .38;
+    const tariff = (government ? 6.6 : 5.28) + km * (government ? .010 : .008);
+    const rate = motahari ? tariff : Math.round(tariff * 100) / 100;
+    const entries = [['کرایه حمل',weight * rate],['تعویض بوژی',normal ? 180 : 0],['صدور بارنامه',5.68],['حق توقف',stopFee(stopDays,owner)]];
+    if (motahari && normal) entries.push(['هزینهٔ جداگانهٔ راه‌آهن',20]);
+    const amounts = entries.map(([name,chf]) => [name,chf,Math.round(chf * fx)]);
+    const taxBase = amounts.slice(1).reduce((sum,row) => sum + row[2],0);
+    amounts.push(['مالیات 10%',null,Math.round(taxBase * .1)]);
+    const subtotal = amounts.reduce((sum,row) => sum + row[2],0);
+    const total = Math.round(subtotal / 100) * 100;
+    amounts.push(['تعدیل تا صد ریال',null,total - subtotal]);
+    el('rows').replaceChildren(...amounts.map(([name,chf,irr]) => {
+      const tr = document.createElement('tr');
+      for (const value of [name,chf === null ? '—' : fa(chf,4),fa(irr)]) {
+        const td = document.createElement('td'); td.textContent = value; tr.append(td);
+      }
+      return tr;
+    }));
+    const bogieRial = Math.round(bogieChf * fx);
+    el('waybillTotal').textContent = fa(total) + ' ریال';
+    el('basis').textContent = fa(stopDays) + ' روز توقف';
+    el('basis').hidden = false;
+    el('bogieTotal').textContent = fa(bogieRial) + ' ریال';
+    el('ownerTotal').textContent = '0 ریال';
+    el('ownerCost').hidden = government;
+    el('ownerDetails').hidden = true;
+    let ownerRial = 0;
+    let missingDollarRate = false;
+    const dollarRate = el('usdFx').value ? number('usdFx','نرخ تبدیل دلار') : 0;
+    el('waybillUsd').hidden = dollarRate <= 0;
+    el('waybillUsd').textContent = dollarRate > 0 ? fa(total / dollarRate,2) + ' دلار' : '';
+    el('bogieSummary').textContent = fa(bogieHours) + ' ساعت بوژی' +
+      (dollarRate > 0 ? ' · ' + fa(bogieRial / dollarRate,2) + ' دلار' : '');
+    if (!government && el('ownerFree').value !== '' && el('ownerDaily').value !== '') {
+      const billedDays = Math.max(0, elapsed - number('ownerFree','فری‌تایم مالک'));
+      const usd = billedDays * number('ownerDaily','نرخ خواب مالک');
+      if (usd > 0) {
+        ownerRial = Math.round(usd * dollarRate);
+        missingDollarRate = dollarRate <= 0;
+        el('ownerTotal').textContent = missingDollarRate ? fa(usd,2) + ' دلار' : fa(ownerRial) + ' ریال';
+        el('ownerDetails').textContent = fa(billedDays) + ' روز خواب مالک' + (dollarRate > 0 ? ' · ' + fa(usd,2) + ' دلار' : '');
+        el('ownerDetails').hidden = false;
+      }
+    }
+    const grandTotal = total + bogieRial + ownerRial;
+    el('total').textContent = missingDollarRate ? 'جمع ریالی در انتظار نرخ دلار' : fa(grandTotal) + ' ریال';
+    el('totalUsd').textContent = dollarRate > 0 ? fa(grandTotal / dollarRate,2) + ' دلار' : 'برای نمایش مبلغ دلاری، نرخ تبدیل دلار را وارد کنید.';
+    el('error').hidden = true; el('results').hidden = false;
+    return true;
+  } catch (error) {
+    el('basis').hidden = true;
+    el('error').textContent = error.message; el('error').hidden = false; el('results').hidden = true;
+  }
+}
+const steps = [...el('form').querySelectorAll('[data-step]')];
+let step = 0;
+const selected = name => el('form').elements[name].value;
+function syncOptions() {
+  const motahari = selected('station') === 'm';
+  el('trackFields').hidden = motahari;
+  el('distance').textContent = motahari ? 'مسافت تا سرخس: 158 کیلومتر' : 'مسافت تعرفه‌ای: 14 کیلومتر';
+  el('ownerFields').hidden = selected('owner') === 'government';
+}
+function showStep(index) {
+  step = index;
+  el('form').hidden = false;
+  el('summary').hidden = true;
+  steps.forEach((section,i) => { section.hidden = i !== index; });
+  [...el('stepProgress').children].forEach((item,i) => {
+    item.classList.toggle('done', i < index);
+    if (i === index) item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+  });
+  el('previous').hidden = index === 0;
+  el('advance').textContent = index === steps.length - 1 ? 'ثبت و مشاهدهٔ نتیجه' : 'مرحلهٔ بعد';
+  el('error').hidden = true;
+  el('costs').hidden = true;
+  steps[index].querySelector('h2').focus();
+}
+function showSummary() {
+  const motahari = selected('station') === 'm';
+  const privateWagon = selected('owner') === 'private';
+  const details = [
+    ['ایستگاه',motahari ? 'مطهری مشهد' : 'سرخس'],
+    ['نوع واگن',privateWagon ? 'خصوصی' : 'دولتی'],
+    ['خط واگن',motahari || selected('track') === 'normal' ? 'نرمال' : 'عریض'],
+    ['وزن محاسباتی',fa(number('weight','وزن محاسباتی'),6) + ' تن'],
+    ['تاریخ ورود',el('arrival').value],
+    ['تاریخ خروج / صدور',el('end').value]
+  ];
+  el('summaryRows').replaceChildren(...details.map(([label,value]) => {
+    const row = document.createElement('tr');
+    const term = document.createElement('th');
+    term.scope = 'row';
+    const description = document.createElement('td');
+    term.textContent = label;
+    description.textContent = value;
+    row.append(term,description);
+    return row;
+  }));
+  el('form').hidden = true;
+  el('summary').hidden = false;
+  el('costs').hidden = false;
+  el('summaryTitle').focus();
+}
+el('editCalculation').addEventListener('click', () => showStep(0));
+el('printCalculation').addEventListener('click', () => window.print());
+el('newCalculation').addEventListener('click', () => {
+  const rates = rateFields.map(id => el(id).value);
+  el('form').reset();
+  calendar = selected('calendar');
+  for (const id of ['arrival','end']) el(id).placeholder = formatDate(parseDateExample(id),calendar);
+  rateFields.forEach((id,index) => {
+    el(id).value = rates[index];
+    updateRateHint(id);
+  });
+  syncOptions();
+  showStep(0);
+});
+function validateStep(index) {
+  if (index === 1) {
+    if (number('weight','وزن محاسباتی') <= 0) throw Error('وزن باید بزرگ‌تر از صفر باشد.');
+    if (selected('owner') === 'private' && (el('ownerFree').value || el('ownerDaily').value)) {
+      number('ownerFree','فری‌تایم مالک');
+      number('ownerDaily','نرخ خواب مالک');
+    }
+  }
+  if (index === 2 && (number('fx','نرخ تبدیل فرانک') <= 0 || number('usdFx','نرخ تبدیل دلار') <= 0)) {
+    throw Error('نرخ‌های تبدیل باید بزرگ‌تر از صفر باشند.');
+  }
+}
+el('previous').addEventListener('click', () => showStep(step - 1));
+el('form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    validateStep(step);
+    if (step < steps.length - 1) return showStep(step + 1);
+    if (calculate()) showSummary();
+  } catch (error) {
+    el('error').textContent = error.message;
+    el('error').hidden = false;
+  }
+});
+el('form').addEventListener('input', event => {
+  const input = event.target;
+  if (input.name === 'calendar') {
+    const dates = ['arrival','end'].map(id => {
+      try { return [id, parseDate(id)]; } catch { return [id,null]; }
+    });
+    calendar = input.value;
+    for (const [id,day] of dates) {
+      el(id).value = day === null ? '' : formatDate(day,calendar);
+      el(id).placeholder = formatDate(parseDateExample(id), calendar);
+    }
+  } else if (input.id === 'fx' || input.id === 'usdFx') {
+    const digits = latin(input.value).replace(/[^0-9]/g,'');
+    input.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    updateRateHint(input.id);
+    if (input.id === 'usdFx') { usdEdited = true; el('usdStatus').textContent = 'نرخ دلار دستی وارد شده است.'; }
+    saveRates();
+  } else if (input.id === 'ownerFree') {
+    input.value = latin(input.value).replace(/[^0-9]/g,'');
+  } else if (input.hasAttribute('data-number')) {
+    const value = latin(input.value).replace(/٫/g,'.').replace(/[^0-9.]/g,'');
+    const dot = value.indexOf('.');
+    input.value = dot < 0 ? value : value.slice(0,dot+1) + value.slice(dot+1).replace(/\./g,'');
+  } else if (input.id === 'arrival' || input.id === 'end') input.value = latin(input.value).replace(/[^0-9/-]/g,'');
+  syncOptions();
+  el('error').hidden = true;
+  el('costs').hidden = true;
+});
+let usdEdited = false;
+restoreRates();
+function parseDateExample(id) {
+  return Date.UTC(2026,9,id === 'arrival' ? 29 : 30) / dayMs;
+}
+const tehranDate = new Intl.DateTimeFormat('en-CA-u-ca-gregory-nu-latn', {
+  timeZone:'Asia/Tehran', year:'numeric', month:'numeric', day:'numeric'
+});
+el('today').addEventListener('click', () => {
+  const date = Object.fromEntries(tehranDate.formatToParts(new Date()).map(part => [part.type,Number(part.value)]));
+  const today = Date.UTC(date.year,date.month-1,date.day) / dayMs;
+  el('end').value = formatDate(today,calendar);
+  el('error').hidden = true;
+  el('costs').hidden = true;
+});
+syncOptions();
+
+async function loadDollarRate() {
+  const status = el('usdStatus');
+  try {
+    const response = await fetch('https://nerkhara.com/api/v1/latest/usd.json', {
+      credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw Error('Rate unavailable');
+    const {item} = await response.json();
+    if (usdEdited || step > 2) return;
+    const rial = Math.round(item?.price * 10);
+    if (item?.id !== 'usd' || item.unit !== 'IRT' || !Number.isSafeInteger(rial) || rial <= 0 ||
+        typeof item.updated_utc !== 'string') throw Error('Invalid rate');
+    const time = new Date(item.updated_utc.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(item.updated_utc) ? item.updated_utc : item.updated_utc + 'Z');
+    if (!Number.isFinite(time.getTime())) throw Error('Invalid update time');
+    const timestamp = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+      dateStyle:'short', timeStyle:'short', timeZone:'Asia/Tehran'
+    }).format(time);
+    el('usdFx').value = fa(rial);
+    updateRateHint('usdFx');
+    saveRates();
+    status.textContent = (item.stale ? 'آخرین نرخ موجود (قدیمی) · ' : 'زمان به‌روزرسانی · ') + timestamp + ' به وقت تهران';
+  } catch {
+    if (!usdEdited) status.textContent = el('usdFx').value
+      ? 'دریافت نرخ آنلاین ممکن نشد. مقدار ذخیره‌شده قابل ویرایش است.'
+      : 'دریافت نرخ آنلاین ممکن نشد. نرخ دلار را دستی وارد کنید.';
+  }
+}
+loadDollarRate();
+</script>
+</html>
